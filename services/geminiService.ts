@@ -1,15 +1,20 @@
 import { GoogleGenAI } from "@google/genai";
 
-const API_KEY = process.env.API_KEY;
+// Безопасно получаем API ключ, чтобы избежать ошибки "process is not defined" в браузере.
+const API_KEY = (typeof process !== 'undefined' && process.env) ? process.env.API_KEY : undefined;
 
-if (!API_KEY) {
+let ai: GoogleGenAI | null = null;
+
+// Инициализируем AI клиент только если ключ существует.
+if (API_KEY) {
+  ai = new GoogleGenAI({ apiKey: API_KEY });
+} else {
   console.warn("API_KEY environment variable not set. Gemini features will not work.");
 }
 
-const ai = new GoogleGenAI({ apiKey: API_KEY! });
-
 export const generateTShirtStory = async (tshirtName: string): Promise<string> => {
-  if (!API_KEY) {
+  // Проверяем наличие инстанса `ai`, а не только ключа.
+  if (!ai) {
     return "Ключ API не настроен. Функция недоступна.";
   }
 
